@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% if page and page.title and not page.is_homepage %}{{ page.title }} | {% endif %}{{ config.site_name }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="{{ base_url }}/assets/app.css">
+<link rel="icon" href="{{ base_url }}/assets/icons/favicon.ico" sizes="any">
+<link rel="icon" href="{{ base_url }}/assets/icons/icon-32x32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="{{ base_url }}/assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="{{ base_url }}/assets/icons/site.webmanifest">
+</head><body>
+<div id="root"></div>
+<template id="md">{{ page.content if page else '' }}</template>
+{% set src = (page.file.src_uri if page else 'index.md')[:-3] %}
+{% set parts = src.split('/') %}
+{% set route = (('posts-' if parts[0] == 'posts' else 'notes-') ~ parts[0]) if parts|length > 1 else ('home' if src == 'index' else src) %}
+{% set notes = [] %}
+{% for sec in nav if sec.is_section and sec.active %}{% for c in sec.children if c.is_page %}{% set _ = notes.append({'title': c.title or 'Overview', 'url': c.url|url, 'on': c.active}) %}{% endfor %}{% endfor %}
+{% set index = [] %}
+{% for sec in nav if sec.is_section %}{% for c in sec.children if c.is_page and c.file.src_uri.split('/')[0] != 'posts' and not c.file.src_uri.endswith('index.md') %}{% set _ = index.append({'section': c.file.src_uri.split('/')[0], 'title': c.title, 'url': c.url}) %}{% endfor %}{% endfor %}
+<script type="application/json" id="data">{{ {'route': route, 'notes': notes, 'index': index, 'meta': note_meta, 'posts': posts, 'sections': sections}|tojson }}</script>
+<script>
+window.__base = "{{ base_url }}";
+(function (d) { window.__route = d.route; window.__notes = d.notes; window.__index = d.index; window.__meta = d.meta; window.__posts = d.posts; window.__sections = d.sections; })(JSON.parse(document.getElementById('data').textContent));
+</script>
+<script src="{{ base_url }}/ctf-data.js"></script>
+<script src="{{ base_url }}/assets/app.js"></script>
+<script src="{{ base_url }}/assets/webbg.js"></script>
+<script src="{{ base_url }}/assets/tweaks.js"></script>
+</body></html>

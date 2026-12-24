@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATT&amp;CK heatmap · zerbaliy3v</title>
+<style>
+:root{color-scheme:dark;--bg:#02060a;--card:#070b14;--line:#17233a;--text:#e2e8f0;--mute:#94a3b8;--c1:#164e63;--c2:#0e7490;--c3:#059669}
+*{box-sizing:border-box}body{margin:0;padding:16px;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,sans-serif}
+header,.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}header{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px}
+a{color:#67e8f9;text-decoration:none}h1{font-size:18px;margin:0 auto 0 0}
+input,select,button,.file{font:inherit;color:var(--text);background:#02040a;border:1px solid var(--line);border-radius:8px;padding:7px 10px;cursor:pointer}input[type=search]{cursor:text;min-width:220px}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 8px}
+#matrix{display:flex;gap:6px;overflow:auto;max-height:72vh;padding-bottom:8px;align-items:flex-start}
+.col{flex:0 0 158px}.col h2{position:sticky;top:0;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;margin:0 0 6px;font-size:12px;z-index:1}.col h2 small{display:block;color:var(--mute);font-weight:400}
+.t{display:block;width:100%;text-align:left;font-size:11px;margin-bottom:3px;padding:5px 7px;border-radius:6px;background:var(--card)}.sub{width:calc(100% - 12px);margin-left:12px}
+.t:not(.l1):not(.l2):not(.l3){background:repeating-linear-gradient(135deg,var(--card),var(--card) 5px,#0d1422 5px,#0d1422 10px)}
+.meter{height:5px;background:var(--line);border-radius:3px;margin-top:5px}.meter i{display:block;height:100%;background:var(--c3);border-radius:3px}
+#sum{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:130px}.stat b{display:block;font-size:26px}.stat span{color:var(--mute);font-size:12px}
+.chart{flex:1 1 100%;display:flex;gap:4px;overflow-x:auto}.chart button{flex:1 1 0;min-width:80px;height:76px;padding:4px;display:flex;flex-direction:column;justify-content:flex-end;background:#0d1422;overflow:hidden;font-size:10px;line-height:1.2}.chart small{flex:none}.chart .ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#67e8f9;pointer-events:none}.chart i{display:block;width:100%;background:var(--c3)}
+#matrix.mini{gap:3px}.mini .col{flex:1 1 0;min-width:92px}.mini .col h2{font-size:9px;padding:4px;min-height:62px;overflow-wrap:anywhere}.mini .t{font-size:9px;line-height:1.2;padding:2px 4px;margin:0 0 2px;width:100%;border-radius:3px;overflow-wrap:anywhere}
+.mini .t:not(.l1):not(.l2):not(.l3){background:#1e293b}
+#tip{position:fixed;display:none;max-width:280px;background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;font-size:12px;pointer-events:none;z-index:5;white-space:pre-line}
+.l1{background:var(--c1)}.l2{background:var(--c2)}.l3{background:var(--c3)}
+dialog{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:14px;width:min(560px,94vw);max-height:85vh}dialog::backdrop{background:#000a}
+dialog input,dialog select{width:100%;margin:4px 0 8px}.desc{color:var(--mute);white-space:pre-line}
+header,.col h2,.stat,dialog,#tip{background-color:#000;background-image:linear-gradient(#141414 1px,transparent 1px),linear-gradient(90deg,#141414 1px,transparent 1px);background-size:40px 40px}
+body>header,.col h2,.stat,.stat:hover{background:#000;border:1px solid rgba(255,255,255,.18)}
+/* sub-texnikalar əsas texnikadan bir az açıq çalarda (səviyyə rəngi olanlar öz rəngində qalır) */
+#matrix .sub{box-shadow:inset 3px 0 0 #4f7cac}
+#matrix .sub:where(:not(.l1,.l2,.l3)){background:repeating-linear-gradient(135deg,#111c30,#111c30 5px,#17243b 5px,#17243b 10px)}
+/* glass hover: taktika başlıqları və texnikalar (səviyyə rəngi altdan görünür) */
+#matrix .col h2,#matrix .t{transition:box-shadow .2s,border-color .2s,transform .2s,background-color .2s}
+@media (hover:hover){
+#matrix .col h2:hover,#matrix .t:hover{background-image:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(103,232,249,.14));border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(103,232,249,.25);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%)}
+#matrix .col h2:hover{background-color:rgba(12,20,34,.65)}
+#matrix .t:hover{transform:translateY(-1px)}
+}
+@media (prefers-reduced-motion:reduce){#matrix .col h2,#matrix .t{transition:none}#matrix .t:hover{transform:none}}
+/* başlıq linkləri: glass düymələr */
+header .brand{display:flex;align-items:center}header .brand img{display:block;width:163px;height:24px;object-fit:contain}
+header .nl{padding:6px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.12);color:#cbd5e1;transition:box-shadow .2s,border-color .2s,color .2s}
+header .nl:hover,header .nl:focus-visible{color:#fff;border-color:rgba(255,255,255,.45);background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 45%,rgba(103,232,249,.14));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 4px 14px rgba(0,0,0,.5),0 0 12px rgba(103,232,249,.25);-webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%)}
+.home-fab{display:none}@media (max-width:767px){header .nl{display:none}.home-fab{display:flex;align-items:center;gap:8px;position:fixed;z-index:40;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:12px 18px;border-radius:99px;color:#fff;text-decoration:none;font-weight:600;background:linear-gradient(135deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 8px 24px #000b}body{padding-bottom:80px}}
+@media (max-width:767px){body>header{flex-direction:column;justify-content:center;gap:10px;padding:16px;text-align:center}body>header h1{width:100%;margin:0;padding-top:10px;border-top:1px solid rgba(255,255,255,.14);font:700 15px/1.3 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:#f1f5f9}}
+@media (max-width:767px){.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:16px}.bar>*{box-sizing:border-box;width:100%;min-width:0;min-height:44px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px}#q{grid-column:1/-1;order:1;justify-content:flex-start;text-align:left}#lv{order:2}#os{order:3}#mode{order:4}.bar>label:not(.file){order:5;gap:8px;border:1px solid rgba(255,255,255,.14);border-radius:10px}#nav{order:6}.bar>.file{order:7}#save{grid-column:1/-1;order:8}.bar>span{grid-column:1/-1;order:9;min-height:24px;flex-wrap:wrap;gap:6px}#status{text-align:center}}
+body dialog#dlg[open]{box-sizing:border-box;display:flex;flex-direction:column;gap:14px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;padding:20px 20px 0;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:#07090d;box-shadow:0 24px 60px #000c}
+#dlg::backdrop{background:rgba(0,0,0,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#dlg>*{flex-shrink:0;margin:0}
+#dt{font-size:18px;line-height:1.35;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.12)}
+#dlg p:not(.desc){display:flex;flex-wrap:wrap;gap:8px;font-size:0}
+#du,#dw:not([hidden]){font-size:13px;padding:8px 14px;border-radius:99px;border:1px solid rgba(103,232,249,.35);text-decoration:none}
+#dlg .desc{max-height:32vh;overflow-y:auto;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13.5px;line-height:1.65;white-space:pre-line}
+#dlg label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;color:#94a3b8}
+#dlg input,#dlg select{box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:0 12px;border-radius:10px;font-size:14px}
+.dlg-actions{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 0 16px;background:#07090d}
+.dlg-actions button{min-height:44px;border-radius:12px;font-weight:600;cursor:pointer}
+#dlg #ok{background:#e2e8f0;color:#0b0f16;border-color:#e2e8f0}
+</style><link rel="icon" href="assets/icons/favicon.ico" sizes="any">
+<link rel="icon" href="assets/icons/icon-32x32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="manifest" href="assets/icons/site.webmanifest">
+</head><body>
+<header><a class="brand" href="index.html"><img src="assets/icons/iamhacker-wordmark-transparent.png" alt="iamhacker.az" width="163" height="24"></a><h1>MITRE ATT&amp;CK heatmap</h1><a class="nl" href="posts.html">Posts</a><a class="nl" href="projects.html">Projects</a><a class="nl" href="notes.html">Notes</a></header>
+<div id="sum"></div>
+<div class="bar">
+  <button id="mode" aria-pressed="false">Overview</button>
+  <input type="search" id="q" placeholder="Search name or ID (T1059)" aria-label="Search techniques">
+  <select id="lv" aria-label="Filter by level"><option value="">All levels</option><option value="any">Covered only</option><option value="0">Gaps only</option><option value="1">Studied</option><option value="2">Practised</option><option value="3">Can detect</option></select>
+  <select id="os" aria-label="Filter by platform"><option value="">All platforms</option></select>
+  <label><input type="checkbox" id="subs"> Sub-techniques</label>
+  <button id="save">Save coverage file</button><button id="nav">Export Navigator layer</button>
+  <label class="file">Import layer / CSV <input type="file" id="imp" accept=".json,.csv" hidden></label>
+  <span><i class="key l1"></i>Studied<i class="key l2"></i>Practised<i class="key l3"></i>Can detect</span>
+</div>
+<p id="status" role="status">Loading ATT&amp;CK data from MITRE (about 40 MB the first time)…</p>
+<div id="matrix"></div><div id="tip" role="tooltip"></div>
+<dialog id="dlg"><h3 id="dt"></h3><p><a id="du" target="_blank" rel="noopener">Open on attack.mitre.org ↗</a> · <a id="dw" hidden>My write-up ↗</a></p><p class="desc" id="dd"></p>
+  <label>My level<select id="dl"><option value="0">Not covered</option><option value="1">Studied</option><option value="2">Practised</option><option value="3">Can detect</option></select></label>
+  <label>Note<input id="dn"></label><label>Write-up link<input id="dk"></label><div class="dlg-actions"><button id="ok">Save</button><button id="x">Close</button></div></dialog>
+<script src="mitre-coverage.js"></script>
+<script>
+const ICONS={"reconnaissance":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"11\" cy=\"11\" r=\"8\"></circle><path d=\"m21 21-4.3-4.3\"></path></svg>","resource-development":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z\"></path></svg>","initial-access":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M13 4h3a2 2 0 0 1 2 2v14\"></path><path d=\"M2 20h3\"></path><path d=\"M13 20h9\"></path><path d=\"M10 12v.01\"></path><path d=\"M13 4.562v16.157a1 1 0 0 1-1.242.97L5 20V5.562a2 2 0 0 1 1.515-1.94l4-1A2 2 0 0 1 13 4.561Z\"></path></svg>","execution":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><polygon points=\"6 3 20 12 6 21 6 3\"></polygon></svg>","persistence":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M12 22V8\"></path><path d=\"M5 12H2a10 10 0 0 0 20 0h-3\"></path><circle cx=\"12\" cy=\"5\" r=\"3\"></circle></svg>","privilege-escalation":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m18 9-6-6-6 6\"></path><path d=\"M12 3v14\"></path><path d=\"M5 21h14\"></path></svg>","defense-evasion":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"></path><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"></path><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"></path><path d=\"m2 2 20 20\"></path></svg>","stealth":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"></path><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"></path><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"></path><path d=\"m2 2 20 20\"></path></svg>","defense-impairment":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m2 2 20 20\"></path><path d=\"M5 5a1 1 0 0 0-1 1v7c0 5 3.5 7.5 7.67 8.94a1 1 0 0 0 .67.01c2.35-.82 4.48-1.97 5.9-3.71\"></path><path d=\"M9.309 3.652A12.252 12.252 0 0 0 11.24 2.28a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1v7a9.784 9.784 0 0 1-.08 1.264\"></path></svg>","credential-access":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\"></path><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"></circle></svg>","discovery":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"></path><circle cx=\"12\" cy=\"12\" r=\"10\"></circle></svg>","lateral-movement":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M8 3 4 7l4 4\"></path><path d=\"M4 7h16\"></path><path d=\"m16 21 4-4-4-4\"></path><path d=\"M20 17H4\"></path></svg>","collection":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"></path></svg>","command-and-control":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4.9 16.1C1 12.2 1 5.8 4.9 1.9\"></path><path d=\"M7.8 4.7a6.14 6.14 0 0 0-.8 7.5\"></path><circle cx=\"12\" cy=\"9\" r=\"2\"></circle><path d=\"M16.2 4.8c2 2 2.26 5.11.8 7.47\"></path><path d=\"M19.1 1.9a9.96 9.96 0 0 1 0 14.1\"></path><path d=\"M9.5 18h5\"></path><path d=\"m8 22 4-11 4 11\"></path></svg>","exfiltration":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path><polyline points=\"17 8 12 3 7 8\"></polyline><line x1=\"12\" x2=\"12\" y1=\"3\" y2=\"15\"></line></svg>","impact":"<svg stroke=\"currentColor\" fill=\"none\" stroke-width=\"2\" viewBox=\"0 0 24 24\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" height=\"28\" width=\"28\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z\"></path></svg>"};
+const SRC='https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json';
+const $=id=>document.getElementById(id), el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+let cov={...(window.MITRE_COVERAGE||{})}, tactics=[], techs=[], current;
+try{Object.assign(cov,JSON.parse(localStorage.getItem('mitre-cov-v2')||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('mitre-cov-v2',JSON.stringify(cov))}catch(e){}};
+const level=id=>cov[id]?.level||0;
+
+async function load(){
+  let res, cache;
+  try{cache=await caches.open('attack');res=await cache.match(SRC)}catch(e){}
+  if(!res){res=await fetch(SRC);if(!res.ok)throw new Error(res.status);try{await cache.put(SRC,res.clone())}catch(e){}}
+  const objs=(await res.json()).objects.filter(o=>!o.revoked&&!o.x_mitre_deprecated);
+  const byId=new Map(objs.map(o=>[o.id,o]));
+  const matrix=objs.find(o=>o.type==='x-mitre-matrix');
+  tactics=matrix.tactic_refs.map(r=>byId.get(r)).map(t=>({name:t.name,key:t.x_mitre_shortname}));
+  techs=objs.filter(o=>o.type==='attack-pattern').map(o=>{
+    const ref=o.external_references.find(r=>r.source_name==='mitre-attack');
+    return {id:ref.external_id,url:ref.url,name:o.name,desc:(o.description||'').replace(/\(Citation:[^)]*\)/g,'').replace(/<\/?code>/g,'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1'),os:o.x_mitre_platforms||[],phases:(o.kill_chain_phases||[]).map(p=>p.phase_name)};
+  }).sort((a,b)=>a.name.localeCompare(b.name));
+  [...new Set(techs.flatMap(t=>t.os))].sort().forEach(n=>$('os').append(el('option',null,n)));
+  render();
+}
+
+function render(){
+  if(!techs.length)return;
+  const q=$('q').value.trim().toLowerCase(), lv=$('lv').value, os=$('os').value, subs=$('subs').checked||q||lv!=='', box=$('matrix');
+  const hit=t=>(!q||(t.id+' '+t.name).toLowerCase().includes(q))&&(lv===''||(lv==='any'?level(t.id)>0:level(t.id)===+lv));
+  box.textContent='';
+  for(const tac of tactics){
+    const all=techs.filter(t=>t.phases.includes(tac.key)&&(!os||t.os.includes(os))), col=el('div','col'), head=el('h2',null,tac.name);
+    const n=all.filter(t=>level(t.id)).length, pct=all.length?Math.round(100*n/all.length):0;
+    head.append(el('small',null,pct+'% · '+n+' / '+all.length));const m=el('div','meter'),f=el('i');f.style.width=pct+'%';m.append(f);head.append(m);col.append(head);
+    for(const p of all.filter(t=>!t.id.includes('.'))){
+      const kids=all.filter(t=>t.id.startsWith(p.id+'.')), shown=subs?kids.filter(hit):[];
+      if(!hit(p)&&!shown.length)continue;
+      const best=Math.max(level(p.id),...kids.map(k=>level(k.id)));
+      col.append(card(p,best,''));shown.forEach(k=>col.append(card(k,level(k.id),' sub')));
+    }
+    box.append(col);
+  }
+  summary(os);
+  $('status').textContent=techs.filter(t=>level(t.id)).length+' techniques and sub-techniques covered';
+}
+function summary(os){
+  const box=$('sum'), pool=techs.filter(t=>!os||t.os.includes(os)), done=pool.filter(t=>level(t.id));
+  box.textContent='';
+  const stat=(v,label)=>{const d=el('div','stat');d.append(el('b',null,v),el('span',null,label));box.append(d)};
+  stat((pool.length?(100*done.length/pool.length).toFixed(1):0)+'%',done.length+' of '+pool.length+' covered');
+  ['Studied','Practised','Can detect'].forEach((n,i)=>stat(done.filter(t=>level(t.id)===i+1).length,n));
+  
+}
+$('mode').onclick=()=>{const mini=$('matrix').classList.toggle('mini');$('mode').textContent=mini?'Detailed view':'Overview';$('mode').setAttribute('aria-pressed',mini)};
+function card(t,l,extra){const b=el('button','t'+extra+(l?' l'+l:''),t.id+' '+t.name);b.setAttribute('aria-label',t.id+' '+t.name);b.onclick=()=>{hide();open_(t)};b.onmouseenter=b.onfocus=()=>show(t,b);b.onmouseleave=b.onblur=hide;return b}
+function hide(){$('tip').style.display='none'}
+function show(t,b){
+  const tip=$('tip'), kids=techs.filter(k=>k.id.startsWith(t.id+'.')), r=b.getBoundingClientRect(), note=cov[t.id]?.note;
+  tip.textContent=[t.id+' · '+t.name,['Not covered','Studied','Practised','Can detect'][level(t.id)],kids.length?'Sub-techniques: '+kids.filter(k=>level(k.id)).length+' / '+kids.length+' covered':'',note||'',t.desc.slice(0,160)+'…'].filter(Boolean).join('\n');
+  tip.style.display='block';
+  tip.style.left=Math.max(8,r.right+tip.offsetWidth+8<innerWidth?r.right+8:r.left-tip.offsetWidth-8)+'px';
+  tip.style.top=Math.max(8,Math.min(r.top,innerHeight-tip.offsetHeight-8))+'px';
+}
+const safe=u=>u&&!/^\s*(javascript|data):/i.test(u);
+function open_(t){
+  current=t;const c=cov[t.id]||{};
+  $('dt').textContent=t.id+' '+t.name;$('du').href=t.url;$('dd').textContent=t.desc;
+  $('dw').hidden=!safe(c.link);if(safe(c.link))$('dw').href=c.link;
+  $('dl').value=c.level||0;$('dn').value=c.note||'';$('dk').value=c.link||'';$('dlg').showModal();
+}
+$('ok').onclick=()=>{const l=+$('dl').value;cov[current.id]={level:l,note:$('dn').value,link:$('dk').value};persist();$('dlg').close();render()};
+$('x').onclick=()=>$('dlg').close();
+['q','lv','os','subs'].forEach(i=>$(i).addEventListener('input',render));
+function download(name,text){const a=el('a');a.href=URL.createObjectURL(new Blob([text]));a.download=name;a.click()}
+const covered=()=>Object.fromEntries(Object.entries(cov).filter(([,v])=>v.level));
+$('save').onclick=()=>download('mitre-coverage.js','window.MITRE_COVERAGE = '+JSON.stringify(covered(),null,2)+';\n');
+$('nav').onclick=()=>download('navigator-layer.json',JSON.stringify({name:'zerbaliy3v',versions:{layer:'4.5'},domain:'enterprise-attack',techniques:Object.entries(covered()).map(([id,v])=>({techniqueID:id,score:v.level,comment:v.note||''})),gradient:{colors:['#164e63','#059669'],minValue:1,maxValue:3}},null,2));
+$('imp').onchange=async e=>{try{const file=e.target.files[0], text=await file.text();
+  // CSV: technique_id,level,note
+  const layer=file.name.toLowerCase().endsWith('.csv')?{techniques:text.split(/\r?\n/).map(l=>l.split(',')).filter(c=>/^T\d{4}(\.\d{3})?$/.test(c[0].trim())).map(c=>({techniqueID:c[0].trim(),score:+c[1]||1,comment:c.slice(2).join(',')}))}:JSON.parse(text);
+  for(const t of layer.techniques)cov[t.techniqueID]={level:Math.min(3,Math.max(1,Math.round(t.score||1))),note:t.comment||''};persist();render()}catch(err){$('status').textContent='Could not read that file.'}};
+load().catch(()=>$('status').textContent='Could not load ATT&CK data. Check your internet connection and open the site through a local server.');
+</script><script src="assets/webbg.js"></script>
+<script src="assets/tweaks.js"></script>
+<a class="home-fab" href="index.html"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a></body></html>

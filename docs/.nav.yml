@@ -1,0 +1,16 @@
+nav:
+  - Home: index.md
+  - Posts: posts.md
+  - Projects: projects.md
+  - Contact: contact.md
+  - Notes: notes.md
+  - BTL1: btl1
+  - SAL1: sal1
+  - CCNA: ccna
+  - Linux: linux
+  - Windows: windows
+  - Python: python
+  - PowerShell: powershell
+  - Bash: bash
+  - English: english
+  - '*'

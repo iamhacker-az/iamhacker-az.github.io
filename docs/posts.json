@@ -1,0 +1,39 @@
+[
+  {
+    "title": "Tryhackme – Summit",
+    "link": "https://medium.com/@zerbaliy3v/tryhackme-summit-50be94eae80d",
+    "date": "2026-06-06",
+    "tags": [
+      "TryHackMe",
+      "DFIR"
+    ],
+    "description": "Solving the Summit challenge.",
+    "image": "https://miro.medium.com/v2/resize:fit:1200/1*0ze55W2k-mJGglWCuD6ngg.jpeg",
+    "minutes": 0
+  },
+  {
+    "title": "NTFS ADS for Cyber Security Man’s",
+    "link": "https://medium.com/@zerbaliy3v/ntfs-ads-for-cyber-security-mans-992cadea900b",
+    "date": "2025-11-21",
+    "tags": [
+      "Windows",
+      "Forensics"
+    ],
+    "description": "Understanding Alternate Data Streams in NTFS.",
+    "image": "https://miro.medium.com/v2/resize:fit:1200/1*iy7LmzzJyblVi7UFudg2jw.jpeg",
+    "minutes": 0
+  },
+  {
+    "title": "How To Find Orgin IP",
+    "link": "https://zerbaliy3v.medium.com/how-to-find-orgin-ip-16a661a06f19",
+    "date": "2023-12-09",
+    "tags": [
+      "Bugbounting",
+      "Cybersecurity",
+      "Infosec"
+    ],
+    "description": "Hello, today we learned how to find the origin IP.",
+    "image": "https://miro.medium.com/v2/resize:fit:1200/1*OSKAjDtt6p3kDRhmOXYOaw.jpeg",
+    "minutes": 2
+  }
+]

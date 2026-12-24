@@ -1,0 +1,56 @@
+name: Deploy site
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"   # 6 saatdan bir
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Medium postlarını çək
+        run: python scripts/medium.py
+      - name: Yeni postları yadda saxla
+        run: |
+          if [ -n "$(git status --porcelain docs/posts.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Medium postlarını yenilə" docs/posts.json
+            git push
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: AbuseIPDB datasını çək
+        run: node scripts/fetch-threats.mjs docs/threats.json
+        continue-on-error: true
+        env:
+          ABUSEIPDB_KEY: ${{ secrets.ABUSEIPDB_KEY }}
+      - run: cd frontend && npm install --no-audit --no-fund && npm run build
+      - run: pip install -r requirements.txt && mkdocs build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

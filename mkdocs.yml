@@ -1,0 +1,16 @@
+site_name: zerbaliy3v
+site_url: https://iamhacker.az/
+use_directory_urls: false
+theme:
+  name: material
+  custom_dir: overrides
+plugins:
+  - awesome-nav
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - pymdownx.details
+  - pymdownx.superfences
+hooks:
+  - hooks/notes_meta.py
