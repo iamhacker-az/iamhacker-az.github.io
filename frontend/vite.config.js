@@ -1,7 +1,11 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+
 export default defineConfig({
   plugins: [react()],
-  build: { outDir: '../docs/assets', emptyOutDir: false, cssCodeSplit: false,
-    rollupOptions: { input: 'src/main.tsx', output: { format: 'iife', entryFileNames: 'app.js', assetFileNames: 'app.[ext]' } } }
+  base: '/frontend/',
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true
+  }
 });
