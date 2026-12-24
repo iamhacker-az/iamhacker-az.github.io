@@ -1,39 +1,41 @@
 [
   {
-    "title": "Tryhackme – Summit",
-    "link": "https://medium.com/@zerbaliy3v/tryhackme-summit-50be94eae80d",
+    "title": "Tryhackme — Summit",
+    "link": "https://zerbaliy3v.medium.com/tryhackme-summit-50be94eae80d",
     "date": "2026-06-06",
     "tags": [
-      "TryHackMe",
-      "DFIR"
+      "cybersecurity",
+      "blue-team",
+      "tryhackme-writeup"
     ],
-    "description": "Solving the Summit challenge.",
-    "image": "https://miro.medium.com/v2/resize:fit:1200/1*0ze55W2k-mJGglWCuD6ngg.jpeg",
-    "minutes": 0
+    "description": "After participating in one too many incident response activities, PicoSecure has decided to conduct a threat simulation and detection engineering engagement to bolster it…",
+    "image": "https://cdn-images-1.medium.com/max/1024/1*0ze55W2k-mJGglWCuD6ngg.jpeg",
+    "minutes": 2
   },
   {
     "title": "NTFS ADS for Cyber Security Man’s",
-    "link": "https://medium.com/@zerbaliy3v/ntfs-ads-for-cyber-security-mans-992cadea900b",
+    "link": "https://zerbaliy3v.medium.com/ntfs-ads-for-cyber-security-mans-992cadea900b",
     "date": "2025-11-21",
     "tags": [
-      "Windows",
-      "Forensics"
+      "infosec",
+      "windows",
+      "cybersecurity"
     ],
-    "description": "Understanding Alternate Data Streams in NTFS.",
-    "image": "https://miro.medium.com/v2/resize:fit:1200/1*iy7LmzzJyblVi7UFudg2jw.jpeg",
-    "minutes": 0
+    "description": "NTFS ADS for DFIRs ADS — Alternate Data Stream Normal Stream : safe.txt:$DATA after the Manipulation : safe.txt:evil.txt:$DATA 1. Create Use cmd malware.exe > safe.txt:ma…",
+    "image": "https://cdn-images-1.medium.com/max/1024/1*iy7LmzzJyblVi7UFudg2jw.jpeg",
+    "minutes": 1
   },
   {
-    "title": "How To Find Orgin IP",
+    "title": "How to find the origin IP",
     "link": "https://zerbaliy3v.medium.com/how-to-find-orgin-ip-16a661a06f19",
     "date": "2023-12-09",
     "tags": [
-      "Bugbounting",
-      "Cybersecurity",
-      "Infosec"
+      "infosec",
+      "bug-hunter",
+      "cybersecurity"
     ],
-    "description": "Hello, today we learned how to find the origin IP.",
-    "image": "https://miro.medium.com/v2/resize:fit:1200/1*OSKAjDtt6p3kDRhmOXYOaw.jpeg",
-    "minutes": 2
+    "description": "shodan search org: \"tesla\" --fields ip_str,port,hostnames,os,country,city -- limit 10 2.censys.com https://search.censys.io/search?resource=hosts&q=tesla.com 3. Safety Ro…",
+    "image": "https://cdn-images-1.medium.com/max/1024/1*OSKAjDtt6p3kDRhmOXYOaw.jpeg",
+    "minutes": 1
   }
 ]
