@@ -21,7 +21,7 @@
       "windows",
       "cybersecurity"
     ],
-    "description": "NTFS ADS for DFIRs ADS — Alternate Data Stream Normal Stream : safe.txt:$DATA after the Manipulation : safe.txt:evil.txt:$DATA 1. Create Use cmd malware.exe > safe.txt:ma…",
+    "description": "NTFS ADS for DFIR ADS — Alternate Data Stream Normal Stream : safe.txt:$DATA after the Manipulation : safe.txt:evil.txt:$DATA 1. Create Use cmd malware.exe > safe.txt:mal…",
     "image": "https://cdn-images-1.medium.com/max/1024/1*iy7LmzzJyblVi7UFudg2jw.jpeg",
     "minutes": 1
   },
